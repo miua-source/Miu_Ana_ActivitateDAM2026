@@ -3,8 +3,10 @@ package com.example.laborator9;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -25,6 +27,7 @@ public class WeatherActivity extends AppCompatActivity {
     EditText etOras;
     Button btnCauta;
     TextView tvRezultat;
+    Spinner spinnerPrognoza;
 
     private final Executor executor = Executors.newSingleThreadExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -39,6 +42,21 @@ public class WeatherActivity extends AppCompatActivity {
         etOras = findViewById(R.id.etOras);
         btnCauta = findViewById(R.id.btnCauta);
         tvRezultat = findViewById(R.id.tvRezultat);
+        spinnerPrognoza = findViewById(R.id.spinnerPrognoza);
+
+        String[] valori = {"1 zi", "5 zile"};
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                valori
+        );
+
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        spinnerPrognoza.setAdapter(adapter);
 
         btnCauta.setOnClickListener(v -> {
 
@@ -49,13 +67,21 @@ public class WeatherActivity extends AppCompatActivity {
                 return;
             }
 
+            String perioada;
+
+            if (spinnerPrognoza.getSelectedItemPosition() == 0) {
+                perioada = "1day";
+            } else {
+                perioada = "5day";
+            }
+
             tvRezultat.setText("Se cauta...");
 
-            cautaOras(oras);
+            cautaOras(oras, perioada);
         });
     }
 
-    private void cautaOras(String oras) {
+    private void cautaOras(String oras, String perioada) {
 
         executor.execute(() -> {
 
@@ -65,8 +91,9 @@ public class WeatherActivity extends AppCompatActivity {
 
                 String orasCodificat = URLEncoder.encode(oras, "UTF-8");
 
-                String link = "https://dataservice.accuweather.com/locations/v1/cities/search" + "?apikey=" + API_KEY + "&q=" + orasCodificat;
-                //TREBUIE NEAPARAT HTTPS NU HTTP
+                String link = "https://dataservice.accuweather.com/locations/v1/cities/search"
+                        + "?apikey=" + API_KEY
+                        + "&q=" + orasCodificat;
 
                 URL url = new URL(link);
 
@@ -75,7 +102,9 @@ public class WeatherActivity extends AppCompatActivity {
                 conn.setConnectTimeout(10000);
                 conn.setReadTimeout(10000);
 
-                BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(conn.getInputStream()));
+
                 StringBuilder builder = new StringBuilder("");
 
                 String linie;
@@ -90,15 +119,76 @@ public class WeatherActivity extends AppCompatActivity {
                 JSONArray vector = new JSONArray(builder.toString());
 
                 if (vector.length() == 0) {
-                    rezultat = "Orasul nu a fost gasit!";
-                } else {
-
-                    JSONObject obiect = vector.getJSONObject(0);
-
-                    String cheieOras = obiect.getString("Key");
-
-                    rezultat = "Codul orasului: " + cheieOras;
+                    throw new Exception("Orasul nu a fost gasit!");
                 }
+
+                JSONObject obiect = vector.getJSONObject(0);
+
+                String cheieOras = obiect.getString("Key");
+
+                String linkPrognoza =
+                        "https://dataservice.accuweather.com/forecasts/v1/daily/"
+                                + perioada + "/"
+                                + cheieOras
+                                + "?apikey=" + API_KEY
+                                + "&metric=true";
+
+                URL urlPrognoza = new URL(linkPrognoza);
+
+                HttpURLConnection connPrognoza =
+                        (HttpURLConnection) urlPrognoza.openConnection();
+
+                connPrognoza.setRequestMethod("GET");
+                connPrognoza.setConnectTimeout(10000);
+                connPrognoza.setReadTimeout(10000);
+
+                BufferedReader readerPrognoza = new BufferedReader(
+                        new InputStreamReader(connPrognoza.getInputStream()));
+
+                StringBuilder builderPrognoza = new StringBuilder("");
+
+                while ((linie = readerPrognoza.readLine()) != null) {
+                    builderPrognoza.append(linie);
+                }
+
+                readerPrognoza.close();
+                connPrognoza.disconnect();
+
+                JSONObject obiectPrognoza =
+                        new JSONObject(builderPrognoza.toString());
+
+                JSONArray prognoze =
+                        obiectPrognoza.getJSONArray("DailyForecasts");
+
+                StringBuilder afisare = new StringBuilder();
+
+                afisare.append("Oras: ").append(oras);
+                afisare.append("\nCodul orasului: ").append(cheieOras);
+
+                for (int i = 0; i < prognoze.length(); i++) {
+
+                    JSONObject prognoza = prognoze.getJSONObject(i);
+
+                    JSONObject temperatura =
+                            prognoza.getJSONObject("Temperature");
+
+                    JSONObject minima =
+                            temperatura.getJSONObject("Minimum");
+
+                    JSONObject maxima =
+                            temperatura.getJSONObject("Maximum");
+
+                    double tempMin = minima.getDouble("Value");
+                    double tempMax = maxima.getDouble("Value");
+
+                    afisare.append("\n\nZiua ").append(i + 1);
+                    afisare.append("\nTemperatura minima: ")
+                            .append(tempMin).append(" °C");
+                    afisare.append("\nTemperatura maxima: ")
+                            .append(tempMax).append(" °C");
+                }
+
+                rezultat = afisare.toString();
 
             } catch (Exception e) {
 
