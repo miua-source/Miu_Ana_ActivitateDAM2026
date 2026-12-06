@@ -1,6 +1,5 @@
 package com.example.laborator10;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -9,19 +8,34 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class AdaugaCalculator extends AppCompatActivity {
-
+    private int idCalculator = -1;
+    private boolean modEditare = false;
     private EditText etProducator, etProcesor, etRAM, etPret;
     private Button btnSalveaza;
+    private CalculatorDAOImpl calculatorDAO;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_adauga_calculator);
 
+        calculatorDAO = new CalculatorDAOImpl(this);
+
         etProducator = findViewById(R.id.etProducator);
         etProcesor = findViewById(R.id.etProcesor);
         etRAM = findViewById(R.id.etRAM);
         etPret = findViewById(R.id.etPret);
+
+        idCalculator = getIntent().getIntExtra("idCalculator", -1);
+
+        if (idCalculator != -1) {
+            modEditare = true;
+
+            etProducator.setText(getIntent().getStringExtra("producator"));
+            etProcesor.setText(getIntent().getStringExtra("procesor"));
+            etRAM.setText(String.valueOf(getIntent().getIntExtra("ram", 0)));
+            etPret.setText(String.valueOf(getIntent().getDoubleExtra("pret", 0)));
+        }
 
         btnSalveaza = findViewById(R.id.btnSalveaza);
 
@@ -40,15 +54,45 @@ public class AdaugaCalculator extends AppCompatActivity {
                 return;
             }
 
-            Intent intent = new Intent();
+            try {
+                Calculator calculator = new Calculator(
+                        producator,
+                        procesor,
+                        Integer.parseInt(ram),
+                        Double.parseDouble(pret)
+                );
 
-            intent.putExtra("producator", producator);
-            intent.putExtra("procesor", procesor);
-            intent.putExtra("ram", Integer.parseInt(ram));
-            intent.putExtra("pret", Double.parseDouble(pret));
+                if (modEditare) {
+                    calculator.setId(idCalculator);
 
-            setResult(RESULT_OK, intent);
-            finish();
+                    int rezultat = calculatorDAO.updateCalculator(calculator);
+
+                    if (rezultat > 0) {
+                        Toast.makeText(this, "Calculator actualizat!",
+                                Toast.LENGTH_SHORT).show();
+                        finish();
+                    } else {
+                        Toast.makeText(this, "Eroare la actualizare!",
+                                Toast.LENGTH_SHORT).show();
+                    }
+
+                } else {
+                    long rezultat = calculatorDAO.insertCalculator(calculator);
+
+                    if (rezultat != -1) {
+                        Toast.makeText(this, "Calculator salvat!",
+                                Toast.LENGTH_SHORT).show();
+                        finish();
+                    } else {
+                        Toast.makeText(this, "Eroare la salvare!",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }
+
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "Introdu valori numerice valide!",
+                        Toast.LENGTH_SHORT).show();
+            }
         });
     }
 }
