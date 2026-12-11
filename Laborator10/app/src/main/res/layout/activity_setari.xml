@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Setări aplicație"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:padding="16dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Dimensiunea textului (sp):"
+        android:textSize="16sp"
+        android:layout_marginTop="20dp" />
+
+    <EditText
+        android:id="@+id/etDimensiuneText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Ex: 18"
+        android:inputType="number"
+        android:textSize="16sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Culoarea textului:"
+        android:textSize="16sp"
+        android:layout_marginTop="20dp" />
+
+    <Spinner
+        android:id="@+id/spCuloareText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <Button
+        android:id="@+id/btnSalveazaSetari"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Salvează setările"
+        android:layout_marginTop="30dp" />
+
+</LinearLayout>

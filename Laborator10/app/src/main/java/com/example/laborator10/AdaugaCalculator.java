@@ -19,6 +19,8 @@ public class AdaugaCalculator extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_adauga_calculator);
 
+        SetariUtils.aplicaSetari(this, findViewById(android.R.id.content));
+
         calculatorDAO = new CalculatorDAOImpl(this);
 
         etProducator = findViewById(R.id.etProducator);
@@ -80,6 +82,10 @@ public class AdaugaCalculator extends AppCompatActivity {
                     long rezultat = calculatorDAO.insertCalculator(calculator);
 
                     if (rezultat != -1) {
+                        calculator.setId((int) rezultat);
+
+                        FisierUtils.salveazaCalculator(this, calculator);
+
                         Toast.makeText(this, "Calculator salvat!",
                                 Toast.LENGTH_SHORT).show();
                         finish();

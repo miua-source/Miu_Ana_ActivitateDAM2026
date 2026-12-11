@@ -11,9 +11,28 @@
         android:layout_height="wrap_content"
         android:text="Adauga calculator" />
 
+    <Button
+        android:id="@+id/btnVizualizareFisier"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Vizualizare fisier" />
+
+    <Button
+        android:id="@+id/btnFavorite"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Calculatoare favorite" />
+
+    <Button
+        android:id="@+id/btnSetari"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Setări" />
+
     <ListView
         android:id="@+id/listViewCalculatoare"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
 </LinearLayout>

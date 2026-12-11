@@ -35,6 +35,8 @@ public class CalculatorAdapter extends ArrayAdapter<Calculator> {
         tvRAM.setText("RAM: " + calculator.getMemorieRAM() + " GB");
         tvPret.setText("Pret: " + calculator.getPret() + " lei");
 
+        SetariUtils.aplicaSetari(getContext(), convertView);
+
         return convertView;
     }
 }
